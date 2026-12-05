@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pulling the Mask Off Protocols (Spoiler: It&#39;s Usually HTTP) · Matt Hays</title><meta name="description" content="Starting from a hasty virtual filesystem experiment, untangling URL schemes, wire protocols, Protobuf, JSON-RPC, and docker.sock."><link rel="canonical" href="https://matthays.dev/blog/pulling-the-mask-off-protocols/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Matt Hays" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Pulling the Mask Off Protocols (Spoiler: It's Usually HTTP) · Matt Hays"><meta property="og:description" content="Starting from a hasty virtual filesystem experiment, untangling URL schemes, wire protocols, Protobuf, JSON-RPC, and docker.sock."><meta property="og:url" content="https://matthays.dev/blog/pulling-the-mask-off-protocols/"><meta property="og:site_name" content="Matt Hays"><meta name="twitter:card" content="summary"><script>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><style>:root{--bg:#fdfdfc;--fg:#1c1c1c;--muted:#666;--border:#e4e4e0;--accent:#1f6feb;--code-bg:#f4f4f2;--max:42rem;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--fg:#e6e6e6;--muted:#9a9a9a;--border:#2a2a2a;--accent:#58a6ff;--code-bg:#1b1b1b;color-scheme:dark}}:root[data-theme=dark]{--bg:#121212;--fg:#e6e6e6;--muted:#9a9a9a;--border:#2a2a2a;--accent:#58a6ff;--code-bg:#1b1b1b;color-scheme:dark}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{max-width:var(--max);background:var(--bg);color:var(--fg);margin:0 auto;padding:0 1rem;font:1.0625rem/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}img{max-width:100%;height:auto}h1,h2,h3{line-height:1.25}h1{margin:0 0 .5rem;font-size:1.9rem}h2{margin-top:2.25rem;font-size:1.35rem}hr{border:0;border-top:1px solid var(--border);margin:2rem 0}.muted{color:var(--muted)}.site-header{border-bottom:1px solid var(--border);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;margin-bottom:2.5rem;padding:1.5rem 0;display:flex}.brand{color:var(--fg);font-size:1.1rem;font-weight:700;text-decoration:none}.site-header nav{align-items:center;gap:1.1rem;display:flex}.site-header nav a{color:var(--muted);text-decoration:none}.site-header nav a:hover,.site-header nav a[aria-current=page]{color:var(--fg)}#theme-toggle{border:1px solid var(--border);color:var(--fg);cursor:pointer;background:0 0;border-radius:6px;padding:.35rem;line-height:0}.site-footer{border-top:1px solid var(--border);color:var(--muted);flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:4rem 0 2rem;padding-top:1.25rem;font-size:.9rem;display:flex}.site-footer .links{gap:1rem;display:flex}.site-footer a{color:var(--muted)}.post-list{margin:0;padding:0;list-style:none}.post-list li{align-items:baseline;gap:1rem;padding:.4rem 0;display:flex}.post-list time{color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;min-width:6.5rem;font-size:.9rem}@media (width<=30rem){.post-list li{flex-direction:column;gap:0;padding:.6rem 0}}.tags{flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0;padding:0;list-style:none;display:flex}.tags li a,.tag{border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:.1rem .5rem;font-size:.8rem;text-decoration:none}.prose pre{border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:.875rem;line-height:1.5;overflow-x:auto}.prose :not(pre)>code{background:var(--code-bg);border-radius:4px;padding:.1em .35em;font-size:.9em}.prose blockquote{border-left:3px solid var(--border);color:var(--muted);margin:1.5rem 0;padding-left:1rem}.prose table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.prose th,.prose td{border:1px solid var(--border);padding:.4rem .6rem}:root[data-theme=dark] .astro-code,:root[data-theme=dark] .astro-code span{color:var(--shiki-dark)!important;background-color:var(--shiki-dark-bg)!important}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .astro-code,:root:not([data-theme=light]) .astro-code span{color:var(--shiki-dark)!important;background-color:var(--shiki-dark-bg)!important}}.cards{grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:1rem;display:grid}.card{border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:1rem;text-decoration:none;display:block}.card:hover{border-color:var(--accent)}.card img{width:auto;height:3rem;margin-bottom:.75rem;display:block}.card strong{display:block}.card>span{color:var(--muted);font-size:.9rem;display:block}@media print{.site-header,.site-footer,.no-print{display:none!important}body{max-width:none;font-size:10.5pt;line-height:1.45}a{color:inherit;text-decoration:none}}
+</style></head><body><header class="site-header"><a class="brand" href="/">Matt Hays</a><nav><a href="/blog/" aria-current="page">blog</a><a href="/repositories/">repos</a><a href="/cv/">resume</a><button id="theme-toggle" type="button" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button></nav></header><main><article class="prose"><h1>Pulling the Mask Off Protocols (Spoiler: It&#39;s Usually HTTP)</h1><p class="muted"><time datetime="2026-12-04T00:00:00.000Z">Dec 4, 2026</time></p><ul class="tags"><li><a href="/blog/tags/protocols/">#protocols</a></li><li><a href="/blog/tags/networking/">#networking</a></li><li><a href="/blog/tags/architecture/">#architecture</a></li><li><a href="/blog/tags/learning/">#learning</a></li></ul><p>I recently threw together a hasty little Python repo (<code>fial</code>) as an exercise to expand my understanding of protocols—specifically a toy <code>fial://</code> virtual filesystem. Halfway through writing a URL parser that splits <code>fial://memory/agent1/session1.txt</code> on slashes, I had a weird crisis of mental models.</p>
+<p>I used to think protocols like <code>ws://</code> and <code>https://</code> were these complex, self-contained engines that magically handled sockets, streaming, and encryption. Then I looked at my <code>parse_url()</code> function and thought: <em>wait… are <code>ws://</code> and <code>https://</code> really just strings that a client checks like an arg parser?</em></p>
+<p>Turns out the answer is <strong>half yes</strong>, and the confusion comes from the fact that we casually use the word “protocol” to mean three completely different things.</p>
+<h2 id="the-three-things-hiding-behind-the-word-protocol">The three things hiding behind the word “protocol”</h2>
+<p>Once you separate these three layers, the whole concept snaps into focus:</p>
+<h3 id="1-the-url-scheme-https-ws-s3-fial">1. The URL scheme (<code>https://</code>, <code>ws://</code>, <code>s3://</code>, <code>fial://</code>)</h3>
+<p><strong>Yes, this part really is basically an arg parser.</strong></p>
+<p>The prefix itself doesn’t do any networking or magic—it’s just a string label (officially a <strong>URI/URL scheme</strong>). When you hand <code>ws://example.com/chat</code> to a browser or <code>fial://memory/agent1/session1.txt</code> to a Python class, the client reads the string to answer two questions:</p>
+<ol>
+<li><strong>Which handler should I dispatch to?</strong> (<code>https</code> → HTTP+TLS client, <code>ws</code> → WebSocket client, <code>fial</code> → <code>FialFileSystem</code>)</li>
+<li><strong>What are the arguments?</strong> (host, port, path, query—or in <code>fial</code>’s case, <code>type</code>, <code>identifier</code>, <code>path</code>)</li>
+</ol>
+<p>In fact, plenty of famous <code>://</code> schemes aren’t network protocols at all:</p>
+<ul>
+<li><code>file:///home/user/notes.txt</code> just calls local OS file APIs.</li>
+<li><code>s3://my-bucket/key</code> is just shorthand parsed by the AWS CLI/SDK, which then talks plain <strong>HTTPS</strong> under the hood.</li>
+<li><code>fial://memory/agent1/session1.txt</code> just routes to a local storage backend.</li>
+</ul>
+<h3 id="2-the-wire-protocol-http-tls-websocket-tcp">2. The wire protocol (HTTP, TLS, WebSocket, TCP)</h3>
+<p>This is where the “complex streaming, sockets, and handshakes” live—<strong>but a protocol itself still isn’t a running program.</strong> It’s a <strong>rulebook</strong> (usually an RFC) describing the exact bytes two separate programs send back and forth when they don’t share memory:</p>
+<ul>
+<li><strong>TCP</strong> rules: break data into packets, number them, acknowledge receipt, resend what gets dropped.</li>
+<li><strong>TLS</strong> rules (the <code>s</code> in <code>https://</code> and <code>wss://</code>): exchange certificates and keys in a specific handshake order so the bytes are encrypted.</li>
+<li><strong>HTTP</strong> rules: client sends text like <code>GET /page HTTP/1.1\r\nHost: example.com\r\n\r\n</code>, server replies <code>HTTP/1.1 200 OK...</code>, request done.</li>
+<li><strong>WebSocket</strong> rules: start with a normal HTTP request that says <code>Upgrade: websocket</code>; once the server agrees, stop speaking HTTP and switch to sending framed messages in both directions over that same open socket.</li>
+</ul>
+<h3 id="3-the-implementation-chrome-curl-fialfilesystem">3. The implementation (Chrome, <code>curl</code>, <code>FialFileSystem</code>)</h3>
+<p>This is the actual code that parses the URL string and then opens sockets, runs the encryption/framing state machine, or reads from disk according to the rulebook.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Layer</th>
+<th style="text-align: left">Example</th>
+<th style="text-align: left">What it actually is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>URL Scheme</strong></td>
+<td style="text-align: left"><code>ws://</code>, <code>https://</code>, <code>fial://</code></td>
+<td style="text-align: left">A <strong>string prefix</strong> (arg-parser / dispatch key)</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Protocol</strong></td>
+<td style="text-align: left">HTTP, WebSocket, TCP</td>
+<td style="text-align: left">A <strong>rulebook</strong> for what bytes mean and what order they go in</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Implementation</strong></td>
+<td style="text-align: left">Chrome, <code>curl</code>, <code>FialFileSystem</code></td>
+<td style="text-align: left">The <strong>code</strong> that parses the string and actually does the work</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-makes-a-virtual-filesystem-a-real-protocol">What makes a virtual filesystem a <em>real</em> protocol?</h2>
+<p>Inside a single Python process, there is no wire protocol—just a URL scheme plus an <strong>interface contract</strong> (<code>read</code>, <code>write</code>, <code>list</code>, <code>stat</code>) and a pluggable backend (the same pattern Python’s <code>fsspec</code> uses for <code>s3://</code>, <code>gcs://</code>, and <code>memory://</code>).</p>
+<p>It becomes a true <strong>VFS wire protocol</strong> (like <strong>9P</strong>, <strong>SFTP</strong>, <strong>NFS</strong>, or <strong>FUSE</strong>) the moment the client and server live in separate processes or on separate machines. Then the split looks like this:</p>
+<ul>
+<li><strong>The protocol (spec):</strong> Path addressing, message framing over a transport, verbs (<code>READ</code>, <code>WRITE</code>, <code>LIST</code>, <code>STAT</code>, <code>DELETE</code>, maybe <code>WATCH</code>), statefulness (stateless offsets like S3 vs. open file handles like SFTP/9P), standard error codes (<code>NOT_FOUND</code>, <code>IS_DIR</code>, <code>CONFLICT</code>), and auth.</li>
+<li><strong>The implementation (code):</strong>
+<ul>
+<li>A <strong>server</strong> that listens on a socket, decodes requests, checks auth, and translates verbs into real backend operations (disk, S3, Postgres).</li>
+<li>A <strong>client/SDK</strong> that parses <code>fial://...</code>, manages connections/retries, and speaks the wire spec.</li>
+<li>Optionally, a <strong>FUSE driver</strong>—which is the missing piece if you ever want standard Unix tools like <code>ls</code>, <code>grep</code>, or <code>wc</code> to work on your virtual filesystem. Standard <code>grep</code> has no idea what <code>fial://</code> means; it only speaks OS file syscalls (<code>open</code>, <code>read</code>, <code>readdir</code>). A FUSE daemon mounts your VFS at <code>/mnt/fial/</code>, translates kernel syscalls into your protocol requests, and hands the bytes back.</li>
+</ul>
+</li>
+</ul>
+<h2 id="the-scooby-doo-reveal-it-was-old-man-http-all-along">The Scooby-Doo reveal: it was Old Man HTTP all along</h2>
+<p>Once you see this separation, you start noticing a hilarious pattern across modern software. Pull the mask off half the “protocols” people talk about, and it’s just <strong>HTTP</strong> underneath:</p>
+<ul>
+<li><code>s3://</code> → pulls off mask → <strong>HTTP</strong> (REST calls over HTTPS)</li>
+<li><strong>gRPC</strong> → pulls off mask → <strong>HTTP/2</strong> (protobuf bytes riding inside HTTP/2 streams)</li>
+<li><strong>GraphQL</strong> → pulls off mask → <strong>HTTP</strong> (<code>POST /graphql</code> with JSON)</li>
+<li><strong>WebSocket (<code>ws://</code>)</strong> → pulls off mask → starts as an <strong>HTTP</strong> request (<code>Upgrade: websocket</code>) before ditching it</li>
+<li><strong>WebDAV</strong> (an actual network virtual filesystem!) → pulls off mask → <strong>HTTP</strong> with extra verbs (<code>PROPFIND</code>, <code>MKCOL</code>)</li>
+<li><strong>Netflix / YouTube streaming (HLS/DASH)</strong> → pulls off mask → <strong>HTTP</strong> (downloading tiny chunk files in a loop)</li>
+<li><strong>Docker <code>pull</code></strong> → pulls off mask → <strong>HTTP</strong></li>
+<li><strong>Remote MCP</strong> → pulls off mask → <strong>HTTP</strong> (JSON-RPC over HTTP/SSE)</li>
+<li><strong>DoH (DNS over HTTPS)</strong> → pulls off mask → <strong>HTTP</strong></li>
+</ul>
+<p>Everyone hides behind HTTP for pragmatic reasons: corporate firewalls block random ports but almost always leave <strong>port 443</strong> open; you get TLS, load balancers, CDNs, caching, compression, auth headers, and <code>curl</code> for free; and every language already has a battle-tested HTTP stack.</p>
+<p>And if you pull off <em>one more</em> mask:</p>
+<ul>
+<li><strong>HTTP/1.1, HTTP/2, SSH, SFTP, Postgres, Redis</strong> → underneath, it’s all <strong>TCP</strong> (a reliable stream of bytes).</li>
+<li><strong>HTTP/3, DNS, WebRTC, multiplayer games</strong> → underneath, it’s all <strong>UDP</strong> (fire-and-forget packets).</li>
+</ul>
+<h2 id="clearing-up-three-fuzzy-neighbors">Clearing up three fuzzy neighbors</h2>
+<p>With that stack in mind, three things that used to feel fuzzy fall right into place:</p>
+<h3 id="protocol-buffers-protobuf">Protocol Buffers (Protobuf)</h3>
+<p>Despite the name, <strong>Protobuf is not a protocol.</strong> It doesn’t open sockets or define how two machines converse. It’s purely a <strong>serialization format</strong>—a compact, schema-driven binary replacement for JSON. You write a <code>.proto</code> schema, generate code, and pack/unpack structs into bytes. It’s just the letter inside the envelope.</p>
+<h3 id="json-rpc">JSON-RPC</h3>
+<p>Where Protobuf only defines <em>how to encode data</em>, <strong>JSON-RPC</strong> defines <em>how to call a function remotely and match the reply</em>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Request</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"jsonrpc"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"2.0"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"id"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"method"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"read"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"params"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: {</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"url"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fial://memory/agent1/session1.txt"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Response</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"jsonrpc"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"2.0"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"id"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">"result"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"This is test content..."</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<p>The neat part is that JSON-RPC is <strong>transport-agnostic</strong>. You can send those JSON blobs over HTTP, over WebSockets, or over local <code>stdin</code>/<code>stdout</code> pipes between two processes—which is how VS Code’s Language Server Protocol (LSP) and local MCP servers work without touching the network at all.</p>
+<p>The clean pairing:</p>
+<ul>
+<li><strong>JSON</strong> ↔ <strong>Protobuf</strong> <em>(payload format)</em></li>
+<li><strong>JSON-RPC</strong> ↔ <strong>gRPC</strong> <em>(RPC protocol: JSON over anything vs. Protobuf over HTTP/2)</em></li>
+</ul>
+<h3 id="dockersock-the-reverse-scooby-doo-reveal"><code>docker.sock</code> (the reverse Scooby-Doo reveal)</h3>
+<p><code>/var/run/docker.sock</code> is a <strong>Unix Domain Socket</strong>—a special file on disk that acts like a private, local-only byte pipe between processes on the same machine (no IP address, no network card, permissions handled by standard Linux file permissions).</p>
+<p>When you run <code>docker ps</code>, the Docker CLI connects to <code>/var/run/docker.sock</code> and… <strong>speaks plain HTTP over it.</strong> You can literally hit it with <code>curl</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --unix-socket</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /var/run/docker.sock</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> http://localhost/containers/json</span></span></code></pre>
+<p>Earlier we saw different protocols hiding on top of <strong>HTTP over TCP</strong>. <code>docker.sock</code> flips it: plain <strong>HTTP running over a local Unix socket instead of TCP</strong>. It’s the clearest proof that HTTP really is just a rulebook for bytes—it doesn’t even need a network.</p>
+<h2 id="the-whole-stack-in-one-table">The whole stack in one table</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Layer</th>
+<th style="text-align: left">Job</th>
+<th style="text-align: left">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>Payload Format</strong></td>
+<td style="text-align: left">Turn data into bytes</td>
+<td style="text-align: left">JSON, <strong>Protobuf</strong>, plain text</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Application / RPC Protocol</strong></td>
+<td style="text-align: left">Conversation rules (requests, responses, errors)</td>
+<td style="text-align: left">HTTP, <strong>JSON-RPC</strong>, gRPC, WebSocket</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Transport</strong></td>
+<td style="text-align: left">Move raw bytes from A to B</td>
+<td style="text-align: left">TCP, UDP, <strong>Unix Socket (<code>docker.sock</code>)</strong>, <code>stdin</code>/<code>stdout</code></td>
+</tr>
+</tbody>
+</table>
+</article><hr><p><a href="/blog/">← all posts</a></p></main><footer class="site-footer"><span>© 2026 Matt Hays</span><span class="links"><a href="mailto:hi@matthays.dev">email</a><a href="https://github.com/itsmyfirstname">github</a><a href="/rss.xml">rss</a></span></footer><script>
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try {
+          localStorage.setItem("theme", root.dataset.theme);
+        } catch {}
+      });
+    </script></body></html>
